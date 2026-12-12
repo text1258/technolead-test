@@ -73,9 +73,6 @@
 
   // ---------- Отрисовка ----------
   function render() {
-    document.querySelectorAll('.course-tabs .tab').forEach(function (t) {
-      t.classList.toggle('active', t.getAttribute('data-tab') === view);
-    });
     if (view === 'progress') return renderProgress();
     renderCourse();
   }
@@ -85,8 +82,7 @@
     var p = S.page, n = units(), ids = pageIds(p), st = roundStats();
     var from = p * PAGE + 1, to = p * PAGE + ids.length;
     var h = '';
-    h += '<div class="crumbs-row"><div class="crumbs">' + I.home + '<a data-go="course">Курс</a><span class="sep">/</span><a data-go="course">Итоговый тренажёр</a><span class="sep">/</span><a data-go="course">Попытка №' + S.round + '</a></div>' +
-         '<button class="icon-btn" title="Прогресс" data-go="progress">' + I.clock + '</button></div>';
+    h += '<div class="top-gap"></div>';
     h += '<div class="sequence"><div class="seq-nav">';
     h += '<button class="seq-btn seq-prev" data-unit="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + '>' + I.left + '<span class="lbl">Назад</span></button><div class="seq-units">';
     for (var u = 0; u < n; u++) {
@@ -95,10 +91,8 @@
     }
     h += '</div><button class="seq-btn seq-next" data-unit="' + (p + 1) + '"' + (p >= n - 1 ? ' disabled' : '') + '><span class="lbl">Далее</span>' + I.right + '</button></div>';
     h += '<div class="seq-body"><div class="unit-inner">';
-    h += '<h2 class="unit-title">Итоговый тренажёр. Попытка №' + S.round + '</h2>';
-    h += '<button class="bookmark' + (S.bookmarks[S.round + ':' + p] ? ' on' : '') + '" data-bm="' + S.round + ':' + p + '">' + I.bm + (S.bookmarks[S.round + ':' + p] ? 'Страница в закладках' : 'Добавить страницу в закладки') + '</button>';
-    h += '<p class="round-banner">' + (S.round === 1 ? 'Все вопросы' : 'Только вопросы с ошибками из попытки №' + (S.round - 1)) +
-         ' · вопросы ' + from + '–' + to + ' из ' + st.total + ' · верно: ' + st.ok + ', неверно: ' + st.bad + ', осталось: ' + st.left + '</p>';
+    h += '<p class="round-banner">Попытка №' + S.round + ': ' + (S.round === 1 ? 'все вопросы' : 'только вопросы с ошибками из попытки №' + (S.round - 1)) +
+         ' · вопросы ' + from + '–' + to + ' из ' + st.total + ' · верно: ' + st.ok + ', неверно: ' + st.bad + ', осталось: ' + st.left + ' · <a class="lnk" data-go="progress">Прогресс</a></p>';
     if (roundComplete()) h += summaryHtml();
     ids.forEach(function (id) { h += problemHtml(id); });
     h += '<div class="bottom-nav"><button data-unit="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + '>' + I.left + 'Назад</button>' +
@@ -140,8 +134,7 @@
   function problemHtml(id) {
     var q = BY_ID[id], a = S.ans[id], perm = S.perm[id], sel = a ? a.c : selected[id];
     var h = '<div class="problem' + (a ? ' locked' : '') + '" data-q="' + id + '">';
-    h += '<h3>Вопрос</h3>';
-    h += '<div class="points">' + (a ? (a.ok ? '1.0/1.0 point (ungraded)' : '0.0/1.0 point (ungraded)') : '1 point possible (ungraded)') + '</div>';
+    h += '<h3><span class="qnum">№' + q.n + '</span> Вопрос</h3>';
     h += '<p class="qtext">' + esc(q.q) + '</p><div class="choices">';
     perm.forEach(function (oi) {
       var cls = 'choice';
@@ -249,12 +242,6 @@
     }
   });
 
-  document.querySelectorAll('.course-tabs .tab[data-tab]').forEach(function (t) {
-    t.addEventListener('click', function (e) {
-      e.preventDefault(); view = t.getAttribute('data-tab');
-      history.replaceState(null, '', '#' + view); render(); window.scrollTo(0, 0);
-    });
-  });
 
   render();
 })();
